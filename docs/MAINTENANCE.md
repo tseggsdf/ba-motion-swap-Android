@@ -81,4 +81,4 @@ android/app/src/test/  JVM 单元测试（不依赖 Android 框架的部分）
 - [ ] 环境着色器选项
 - [ ] 家具动作带动身体切换（body switch）、隐藏 `Recorded*` 空片段
 - [ ] `cafe_interactions.json` 的生成脚本
-- [ ] 依赖升级（AGP / Kotlin / Compose BOM），单独验证
+- [x] 依赖升级：AGP 8.13.2 / Kotlin 2.2.20 / Compose BOM 2025.09（v4.0）、AGP 9.5.3 / Gradle 9.6.0（v4.1）

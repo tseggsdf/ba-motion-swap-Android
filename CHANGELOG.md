@@ -3,6 +3,12 @@
 正式版 APK 见 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases)；
 每次推送到 `main` 也会生成滚动构建 `latest-build`。
 
+## v4.1
+
+- **AGP 9.5.3 + Gradle 9.6.0**：AGP 9 起内置 Kotlin 支持，`org.jetbrains.kotlin.android` 插件已移除
+- `resourceConfigurations` 迁移到 `androidResources.localeFilters`（AGP 9 移除了旧 API）
+- Compose 编译器插件保留 `org.jetbrains.kotlin.plugin.compose`，功能与界面没有变化
+
 ## v4.0
 
 - **工具链升级**：AGP 8.7.3 → 8.13.2、Gradle 8.9 → 8.13、Kotlin 2.0.21 → 2.2.20、compileSdk 35 → 36
