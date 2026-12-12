@@ -19,8 +19,10 @@ Android 工程在 `android/`，资源在 `android/app/src/main/assets/`。
    - `gradle :app:testDebugUnitTest` —— JVM 单元测试（`android/app/src/test/`）
    - `gradle :app:assembleRelease` —— 出 APK
    - 成功后发布到滚动 Release `latest-build`；失败则上传测试报告与 Gradle 日志
-2. **推送不会自动触发构建**：这个 fork 上的 `push` 事件不触发 workflow（GitHub 对 fork 的限制），
-   推完要用 `workflow_dispatch` 手动跑一次（带 tag 时传 `ref: refs/tags/vX.Y`，会发布正式 Release）。
+2. 推送 `main` 或 `v*` 标签会自动触发构建。**fork 刚建时 workflow 是关着的**，需要在
+   Actions 页点一次「I understand my workflows, go ahead and enable them」（或用 API
+   `PUT /repos/{owner}/{repo}/actions/workflows/{id}/enable`）之后 push 才会触发；
+   关着的时候只能用 `workflow_dispatch` 手动跑。
 3. 要发正式版：改 `android/app/build.gradle.kts` 的 `versionCode` / `versionName`，
    更新 `CHANGELOG.md` 与 README 的「当前版本」，然后 `git tag vX.Y && git push origin vX.Y`。
 4. APK 用仓库内自带密钥 `android/app/keystore/release.jks` 签名，覆盖安装不会掉数据。
