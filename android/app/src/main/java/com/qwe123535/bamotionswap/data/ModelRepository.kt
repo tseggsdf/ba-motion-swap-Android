@@ -107,9 +107,18 @@ class ModelRepository(private val context: Context) {
             java.net.URLEncoder.encode(seg, "UTF-8").replace("+", "%20")
         }
 
+    private fun pathCacheFile(relPath: String): File =
+        File(cacheDir, "repo_" + relPath.replace(Regex("[^A-Za-z0-9._-]"), "_") + "." + (relPath.substringAfterLast('.', "bin")))
+
+    /** 这条仓库路径的文件是否已经缓存过（不触发下载）。 */
+    fun isPathCached(relPath: String): Boolean {
+        val f = pathCacheFile(relPath)
+        return f.exists() && f.length() > 1024
+    }
+
     /** Downloads any file of the models repository by its repository-relative path. */
     suspend fun downloadPath(relPath: String, onProgress: (Float) -> Unit = {}): File = withContext(Dispatchers.IO) {
-        val dest = File(cacheDir, "repo_" + relPath.replace(Regex("[^A-Za-z0-9._-]"), "_") + "." + (relPath.substringAfterLast('.', "bin")))
+        val dest = pathCacheFile(relPath)
         if (dest.exists() && dest.length() > 1024) return@withContext dest
         var lastError: Exception? = null
         for (url in urlCandidatesForPath(relPath)) {

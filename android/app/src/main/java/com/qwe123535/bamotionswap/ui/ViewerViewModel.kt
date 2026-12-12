@@ -972,16 +972,19 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     fun updateEnvironmentYaw(deg: Float) {
         environmentYaw = deg
         glView?.state?.environmentYaw = deg
+        prefs.envYaw = deg
     }
 
     fun updateEnvironmentScale(value: Float) {
         environmentScale = value
         glView?.state?.environmentScale = value
+        prefs.envScale = value
     }
 
     fun updateEnvironmentLift(value: Float) {
         environmentLift = value
         glView?.state?.environmentLift = value
+        prefs.envLift = value
     }
 
     fun resetEnvironmentPlacement() {
@@ -991,7 +994,7 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** 把一件游戏家具当作 3D 环境摆在角色身后；家具 GLB 从模型仓库按路径拉取并缓存。 */
-    fun setEnvironment(furnitureId: String) {
+    fun setEnvironment(furnitureId: String, resetPlacement: Boolean = true) {
         viewModelScope.launch {
             loading = true
             error = null
@@ -1000,7 +1003,8 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
                 loadingText = "加载环境"
                 val model = loadModelFromPath("furniture/" + furnitureId + ".glb", furnitureId)
                 environmentId = furnitureId
-                resetEnvironmentPlacement()
+                prefs.environmentId = furnitureId
+                if (resetPlacement) resetEnvironmentPlacement()
                 val view = glView
                 if (view != null) {
                     view.state.environmentModel = model
@@ -1016,8 +1020,20 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** 启动时恢复上次的环境；只在模型已缓存时恢复，避免一打开 App 就偷偷下载。 */
+    fun restoreSavedEnvironment() {
+        if (environmentId != null) return
+        val id = prefs.environmentId ?: return
+        if (!repo.isPathCached("furniture/" + id + ".glb")) return
+        updateEnvironmentYaw(prefs.envYaw)
+        updateEnvironmentScale(prefs.envScale)
+        updateEnvironmentLift(prefs.envLift)
+        setEnvironment(id, resetPlacement = false)
+    }
+
     fun clearEnvironment() {
         environmentId = null
+        prefs.environmentId = null
         val view = glView ?: return
         view.state.environmentEnabled = false
         view.state.environmentModel = null

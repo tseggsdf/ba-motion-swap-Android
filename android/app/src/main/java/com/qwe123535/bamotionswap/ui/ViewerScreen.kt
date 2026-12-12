@@ -133,6 +133,7 @@ fun ViewerScreen(vm: ViewerViewModel) {
                     vm.glView = it
                     glView = it
                     vm.applySettings()
+                    vm.restoreSavedEnvironment()
                     vm.currentModel?.let { m -> it.submitModel(m) }
                 }
             },

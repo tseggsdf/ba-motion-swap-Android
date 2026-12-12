@@ -47,6 +47,23 @@ class Prefs(context: Context) {
         get() = sp.getInt("background", 0xFF0E1420.toInt())
         set(v) = sp.edit().putInt("background", v).apply()
 
+    /** 上次选的 3D 环境（家具 id）与摆放参数，下次启动时恢复。 */
+    var environmentId: String?
+        get() = sp.getString("envId", null)
+        set(v) { sp.edit().putString("envId", v).apply() }
+
+    var envYaw: Float
+        get() = sp.getFloat("envYaw", 0f)
+        set(v) = sp.edit().putFloat("envYaw", v).apply()
+
+    var envScale: Float
+        get() = sp.getFloat("envScale", 1f)
+        set(v) = sp.edit().putFloat("envScale", v).apply()
+
+    var envLift: Float
+        get() = sp.getFloat("envLift", 0f)
+        set(v) = sp.edit().putFloat("envLift", v).apply()
+
     var speed: Float
         get() = sp.getFloat("speed", 1f)
         set(v) = sp.edit().putFloat("speed", v).apply()
