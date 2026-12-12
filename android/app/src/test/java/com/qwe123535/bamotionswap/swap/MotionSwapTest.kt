@@ -83,8 +83,9 @@ class MotionSwapTest {
         assertTrue(MotionSwap.apply(target, donor))
 
         val rotated = target.scene.nodes[1].rotation
-        assertClose(0.3826834f, rotated[1])
-        assertClose(0.9238795f, rotated[3])
+        // 90° about Y → (0, sin45°, 0, cos45°)
+        assertClose(0.7071068f, rotated[1])
+        assertClose(0.7071068f, rotated[3])
     }
 
     @Test
@@ -100,7 +101,7 @@ class MotionSwapTest {
         assertTrue(MotionSwap.apply(target, donor))
 
         // Spine follows the donor, Head has no donor bone and keeps its rest rotation (identity).
-        assertClose(0.3826834f, target.scene.nodes[1].rotation[1])
+        assertClose(0.7071068f, target.scene.nodes[1].rotation[1])
         assertClose(0f, target.scene.nodes[2].rotation[1])
         assertClose(1f, target.scene.nodes[2].rotation[3])
     }
