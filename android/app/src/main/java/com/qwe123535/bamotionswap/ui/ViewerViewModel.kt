@@ -961,6 +961,35 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     var environmentId by mutableStateOf<String?>(null)
         private set
 
+    /** 环境摆放：绕 Y 旋转（度）、缩放、升降。UI 改这里，渲染器每帧据此算矩阵。 */
+    var environmentYaw by mutableStateOf(0f)
+        private set
+    var environmentScale by mutableStateOf(1f)
+        private set
+    var environmentLift by mutableStateOf(0f)
+        private set
+
+    fun setEnvironmentYaw(deg: Float) {
+        environmentYaw = deg
+        glView?.state?.environmentYaw = deg
+    }
+
+    fun setEnvironmentScale(value: Float) {
+        environmentScale = value
+        glView?.state?.environmentScale = value
+    }
+
+    fun setEnvironmentLift(value: Float) {
+        environmentLift = value
+        glView?.state?.environmentLift = value
+    }
+
+    fun resetEnvironmentPlacement() {
+        setEnvironmentYaw(0f)
+        setEnvironmentScale(1f)
+        setEnvironmentLift(0f)
+    }
+
     /** 把一件游戏家具当作 3D 环境摆在角色身后；家具 GLB 从模型仓库按路径拉取并缓存。 */
     fun setEnvironment(furnitureId: String) {
         viewModelScope.launch {
@@ -971,6 +1000,7 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
                 loadingText = "加载环境"
                 val model = loadModelFromPath("furniture/" + furnitureId + ".glb", furnitureId)
                 environmentId = furnitureId
+                resetEnvironmentPlacement()
                 val view = glView
                 if (view != null) {
                     view.state.environmentModel = model

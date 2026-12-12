@@ -40,6 +40,10 @@ class ViewerState {
     /** 3D 环境（把游戏家具当场景摆在角色身后）；为 null 或关闭时不画。 */
     @Volatile var environmentModel: LoadedModel? = null
     @Volatile var environmentEnabled = false
+    /** 环境摆放微调：绕 Y 轴旋转（度）、整体缩放、上下升降。 */
+    @Volatile var environmentYaw = 0f
+    @Volatile var environmentScale = 1f
+    @Volatile var environmentLift = 0f
 
     /** 普通图片背景（cover 铺满）。和全景图同时存在时全景图盖在上面。 */
     @Volatile var backdropBitmap: android.graphics.Bitmap? = null

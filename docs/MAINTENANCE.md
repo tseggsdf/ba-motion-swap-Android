@@ -77,7 +77,8 @@ android/app/src/test/  JVM 单元测试（不依赖 Android 框架的部分）
 - [ ] 自定义家具导入（对应上游 issue #11 的另一半）
 - [x] 按学校 / 社团分类筛选与分类搜索（v2.5）
 - [x] 图片背景（v2.7）、3D 环境（v2.8）
-- [ ] 环境着色器选项、环境摆放微调（旋转/缩放）
+- [x] 环境摆放微调（v3.0：旋转 / 缩放 / 升降）
+- [ ] 环境着色器选项
 - [ ] 家具动作带动身体切换（body switch）、隐藏 `Recorded*` 空片段
 - [ ] `cafe_interactions.json` 的生成脚本
 - [ ] 依赖升级（AGP / Kotlin / Compose BOM），单独验证

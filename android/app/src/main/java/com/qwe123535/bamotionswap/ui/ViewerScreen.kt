@@ -734,8 +734,25 @@ private fun SettingsSheet(
             }
             Button(onClick = { vm.clearEnvironment() }) { Text("移除环境") }
         }
+        if (vm.environmentId != null) {
+            PlacementSlider("环境旋转", vm.environmentYaw, -180f..180f, String.format("%.0f°", vm.environmentYaw)) { vm.setEnvironmentYaw(it) }
+            PlacementSlider("环境缩放", vm.environmentScale, 0.2f..3f, String.format("%.2f×", vm.environmentScale)) { vm.setEnvironmentScale(it) }
+            PlacementSlider("环境升降", vm.environmentLift, -2f..3f, String.format("%.2f", vm.environmentLift)) { vm.setEnvironmentLift(it) }
+            TextButton(onClick = { vm.resetEnvironmentPlacement() }) { Text("复位摆放") }
+        }
         Spacer(Modifier.height(8.dp))
         Button(onClick = { vm.exportDiagnostics() }) { Text("导出诊断日志到「下载」") }
+    }
+}
+
+@Composable
+private fun PlacementSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, display: String, onChange: (Float) -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(display, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(value = value, onValueChange = onChange, valueRange = range)
     }
 }
 

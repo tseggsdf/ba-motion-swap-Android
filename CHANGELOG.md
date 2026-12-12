@@ -3,6 +3,12 @@
 正式版 APK 见 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases)；
 每次推送到 `main` 也会生成滚动构建 `latest-build`。
 
+## v3.0
+
+- 3D 环境支持**摆放微调**：旋转（-180°~180°）、缩放（0.2×~3×）、升降（-2~3），实时生效，可一键「复位摆放」
+- 摆放矩阵：先水平居中 + 底面贴地，再缩放、绕 Y 轴旋转、上下升降（T(lift)·R(yaw)·S(scale)·T(base)）
+- 换环境时自动复位摆放参数
+
 ## v2.9
 
 - 加固：图片背景的着色器改为**按需创建**并包在 try/catch 里 —— 万一某台设备的 GLSL 编译不过，

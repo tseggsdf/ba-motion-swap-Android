@@ -8,6 +8,7 @@ import com.qwe123535.bamotionswap.engine.Aabb
 import com.qwe123535.bamotionswap.engine.AnimationPlayer
 import com.qwe123535.bamotionswap.engine.LoadedModel
 import com.qwe123535.bamotionswap.engine.Mat4
+import com.qwe123535.bamotionswap.engine.Quat
 import com.qwe123535.bamotionswap.engine.MeshRole
 import com.qwe123535.bamotionswap.interaction.Segment
 import com.qwe123535.bamotionswap.interaction.Stage
@@ -87,6 +88,13 @@ class SceneRenderer {
     /** 3D 环境：静态摆件，不参与骨骼/时间轴，画在所有角色之前。 */
     private var envActor: GpuActor? = null
     private var envSource: LoadedModel? = null
+    private val envBase = FloatArray(16)
+    private val envTmpA = FloatArray(16)
+    private val envTmpB = FloatArray(16)
+    private val envTmpC = FloatArray(16)
+    private val envZero = floatArrayOf(0f, 0f, 0f)
+    private val envOne = floatArrayOf(1f, 1f, 1f)
+    private val envQuat = FloatArray(4)
 
     /** Extra actor drawing only the donor's props (weapon, bag, …) during a motion swap. */
     private var propActor: GpuActor? = null
@@ -563,6 +571,7 @@ class SceneRenderer {
         // 环境摆件先画，角色再画在上面
         syncEnvironment(state)
         envActor?.let { env ->
+            buildEnvTransform(env.transform, state)
             for (m in env.gpu.meshes) drawMesh(env, m, state, false)
         }
 
@@ -585,6 +594,20 @@ class SceneRenderer {
         }
     }
 
+    /**
+     * 环境摆放：先水平居中、底面贴地（envBase），再缩放、绕 Y 旋转、上下升降。
+     * out = T(lift) * R(yaw) * S(scale) * T(base)
+     */
+    private fun buildEnvTransform(out: FloatArray, state: ViewerState) {
+        System.arraycopy(envBase, 0, envTmpA, 0, 16)
+        Quat.fromAxisAngle(envQuat, 0f, 1f, 0f, Math.toRadians(state.environmentYaw.toDouble()).toFloat())
+        val s = state.environmentScale.coerceIn(0.05f, 20f)
+        Mat4.compose(envTmpB, envZero, envQuat, floatArrayOf(s, s, s))
+        Mat4.multiply(envTmpC, envTmpB, envTmpA)
+        Mat4.compose(envTmpA, floatArrayOf(0f, state.environmentLift, 0f), Quat.IDENTITY, envOne)
+        Mat4.multiply(out, envTmpA, envTmpC)
+    }
+
     /** 环境模型换了就重新上传；摆放规则：水平居中、底面贴地。 */
     private fun syncEnvironment(state: ViewerState) {
         val wanted = if (state.environmentEnabled) state.environmentModel else null
@@ -598,12 +621,12 @@ class SceneRenderer {
             wanted.scene.updateWorldTransforms()
             val gpu = uploadGpu(wanted)
             val b = wanted.bounds
-            val t = FloatArray(16)
-            Mat4.identity(t)
-            t[12] = -(b.minX + b.maxX) * 0.5f
-            t[13] = -b.minY
-            t[14] = -(b.minZ + b.maxZ) * 0.5f
-            envActor = GpuActor(gpu, t, emptyList(), AnimationPlayer(), false, null, false)
+            Mat4.identity(envBase)
+            envBase[12] = -(b.minX + b.maxX) * 0.5f
+            envBase[13] = -b.minY
+            envBase[14] = -(b.minZ + b.maxZ) * 0.5f
+            envActor = GpuActor(gpu, FloatArray(16), emptyList(), AnimationPlayer(), false, null, false)
+            buildEnvTransform(envActor!!.transform, state)
             envSource = wanted
             com.qwe123535.bamotionswap.Diagnostics.log("env", "environment ready: " + wanted.name + " bounds=" + b.minX + "," + b.minY + "," + b.minZ + " .. " + b.maxX + "," + b.maxY + "," + b.maxZ)
         } catch (e: Throwable) {
