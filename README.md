@@ -44,12 +44,13 @@ gitmirror、moeyy 等），任意一个成功即缓存到本地。
 
 ## 使用说明
 
-完整操作说明见 [docs/USAGE.md](docs/USAGE.md)。
+完整操作说明见 [docs/USAGE.md](docs/USAGE.md)，遇到问题先看 [docs/FAQ.md](docs/FAQ.md)。
 
 ## 开发与维护
 
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
 - 维护说明（发布流程、资源怎么更新、已知坑与待办）：[docs/MAINTENANCE.md](docs/MAINTENANCE.md)
+- 参与开发（本地构建、测试、提交约定）：[CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 构建
 

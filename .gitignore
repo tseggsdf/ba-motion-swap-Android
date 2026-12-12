@@ -1,3 +1,25 @@
+# Python helpers
 __pycache__/
 *.pyc
+
+# macOS
 .DS_Store
+
+# Android / Gradle
+local.properties
+.gradle/
+build/
+android/.gradle/
+android/build/
+android/app/build/
+*.iml
+.idea/
+captures/
+.cxx/
+
+# 构建产物与日志
+*.apk
+*.aab
+build.log
+test.log
+lint.log
