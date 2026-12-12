@@ -3,6 +3,14 @@
 正式版 APK 见 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases)；
 每次推送到 `main` 也会生成滚动构建 `latest-build`。
 
+## v4.0
+
+- **工具链升级**：AGP 8.7.3 → 8.13.2、Gradle 8.9 → 8.13、Kotlin 2.0.21 → 2.2.20、compileSdk 35 → 36
+- **依赖升级**：Compose BOM 2024.10.01 → 2025.09.01、activity-compose 1.12.0、lifecycle 2.9.4、
+  core-ktx 1.17.0、kotlinx-coroutines 1.10.2
+- `kotlinOptions` 迁移到 `kotlin { compilerOptions }`（Kotlin 2.1+ 的写法）
+- 功能与界面没有变化，这一版只为不再烂在 2024 年的工具链上
+
 ## v3.2
 
 - **记住上次的 3D 环境**：环境选择和摆放（旋转 / 缩放 / 升降）写进设置，下次启动自动恢复

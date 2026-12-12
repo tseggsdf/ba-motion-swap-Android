@@ -7,7 +7,7 @@ Blue Archive 学生模型浏览与动作互换工具，**原生 Android 应用**
 网页版源码仍保留在仓库根目录（`index.html` / `app.js` 等），本应用的工程在 [`android/`](android/)。
 
 - **下载**：前往 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases) 下载 `app-release.apk`
-- **当前版本**：3.2（versionCode 23）
+- **当前版本**：4.0（versionCode 24）
 - **系统要求**：Android 8.0（API 26）及以上，需要 OpenGL ES 3.0
 
 ## 功能
