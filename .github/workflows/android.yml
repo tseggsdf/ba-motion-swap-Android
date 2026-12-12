@@ -47,6 +47,22 @@ jobs:
             android/test.log
           if-no-files-found: ignore
 
+      - name: Run lint (non-blocking)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle :app:lintDebug --no-daemon --stacktrace 2>&1 | tee lint.log
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: |
+            android/app/build/reports/lint-results-debug.html
+            android/lint.log
+          if-no-files-found: ignore
+
       - name: Build release APK
         run: |
           set -o pipefail
