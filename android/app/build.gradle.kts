@@ -21,7 +21,6 @@ android {
         targetSdk = 35
         versionCode = 24
         versionName = "4.0"
-        resourceConfigurations += listOf("zh", "zh-rCN", "en")
     }
 
     signingConfigs {
@@ -64,6 +63,7 @@ android {
     }
 
     androidResources {
+        localeFilters += listOf("zh", "zh-rCN", "en")
         noCompress += listOf("json", "glb")
     }
 }
