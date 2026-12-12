@@ -82,6 +82,10 @@ class SceneRenderer {
     private var stage: Stage? = null
     private var stageTime = 0f
 
+    /** 3D 环境：静态摆件，不参与骨骼/时间轴，画在所有角色之前。 */
+    private var envActor: GpuActor? = null
+    private var envSource: LoadedModel? = null
+
     /** Extra actor drawing only the donor's props (weapon, bag, …) during a motion swap. */
     private var propActor: GpuActor? = null
     private var propActorSource: LoadedModel? = null
@@ -537,6 +541,12 @@ class SceneRenderer {
         GLES30.glUniform1i(uBaseTex, 0)
         GLES30.glUniform3f(uTint, 1f, 1f, 1f)
 
+        // 环境摆件先画，角色再画在上面
+        syncEnvironment(state)
+        envActor?.let { env ->
+            for (m in env.gpu.meshes) drawMesh(env, m, state, false)
+        }
+
         val drawList = ArrayList<GpuActor>(actors.size + 1)
         drawList.addAll(actors)
         propActor?.let { drawList.add(it) }
@@ -553,6 +563,33 @@ class SceneRenderer {
         for (a in drawList) for (m in a.gpu.meshes) {
             if (a.propsOnly && m.role != MeshRole.PROP) continue
             if (shouldDraw(m, a.gpu.model, state)) drawMesh(a, m, state, false)
+        }
+    }
+
+    /** 环境模型换了就重新上传；摆放规则：水平居中、底面贴地。 */
+    private fun syncEnvironment(state: ViewerState) {
+        val wanted = if (state.environmentEnabled) state.environmentModel else null
+        if (wanted === envSource) return
+        envActor?.let { releaseGpu(it.gpu) }
+        envActor = null
+        envSource = null
+        if (wanted == null) return
+        try {
+            wanted.scene.resetPose()
+            wanted.scene.updateWorldTransforms()
+            val gpu = uploadGpu(wanted)
+            val b = wanted.bounds
+            val t = FloatArray(16)
+            Mat4.identity(t)
+            t[12] = -(b.minX + b.maxX) * 0.5f
+            t[13] = -b.minY
+            t[14] = -(b.minZ + b.maxZ) * 0.5f
+            envActor = GpuActor(gpu, t, emptyList(), AnimationPlayer(), false, null, false)
+            envSource = wanted
+            com.qwe123535.bamotionswap.Diagnostics.log("env", "environment ready: " + wanted.name + " bounds=" + b.minX + "," + b.minY + "," + b.minZ + " .. " + b.maxX + "," + b.maxY + "," + b.maxZ)
+        } catch (e: Throwable) {
+            lastError = "环境加载失败: " + (e.message ?: e.toString())
+            com.qwe123535.bamotionswap.Diagnostics.log("env-fail", com.qwe123535.bamotionswap.Diagnostics.stackTrace(e))
         }
     }
 

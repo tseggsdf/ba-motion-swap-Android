@@ -37,6 +37,10 @@ class ViewerState {
 
     @Volatile var mouthEnabled = true
 
+    /** 3D 环境（把游戏家具当场景摆在角色身后）；为 null 或关闭时不画。 */
+    @Volatile var environmentModel: LoadedModel? = null
+    @Volatile var environmentEnabled = false
+
     /** 普通图片背景（cover 铺满）。和全景图同时存在时全景图盖在上面。 */
     @Volatile var backdropBitmap: android.graphics.Bitmap? = null
     @Volatile var backdropEnabled = false

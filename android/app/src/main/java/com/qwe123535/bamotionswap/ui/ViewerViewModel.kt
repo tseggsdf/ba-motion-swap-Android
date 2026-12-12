@@ -957,6 +957,42 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** 当前 3D 环境（家具 id），null 表示没有环境。 */
+    var environmentId by mutableStateOf<String?>(null)
+        private set
+
+    /** 把一件游戏家具当作 3D 环境摆在角色身后；家具 GLB 从模型仓库按路径拉取并缓存。 */
+    fun setEnvironment(furnitureId: String) {
+        viewModelScope.launch {
+            loading = true
+            error = null
+            progress = 0f
+            try {
+                loadingText = "加载环境"
+                val model = loadModelFromPath("furniture/" + furnitureId + ".glb", furnitureId)
+                environmentId = furnitureId
+                val view = glView
+                if (view != null) {
+                    view.state.environmentModel = model
+                    view.state.environmentEnabled = true
+                }
+                Diagnostics.log("env", "loaded " + furnitureId)
+            } catch (t: Throwable) {
+                Diagnostics.log("env-fail", Diagnostics.stackTrace(t))
+                error = t.message ?: t.toString()
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    fun clearEnvironment() {
+        environmentId = null
+        val view = glView ?: return
+        view.state.environmentEnabled = false
+        view.state.environmentModel = null
+    }
+
     /** 普通图片背景：不像全景图那样绕一圈，直接 cover 铺满屏幕。 */
     fun importBackdrop(uri: android.net.Uri) {
         viewModelScope.launch {

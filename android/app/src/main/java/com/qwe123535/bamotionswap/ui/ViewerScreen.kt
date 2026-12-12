@@ -88,6 +88,7 @@ fun ViewerScreen(vm: ViewerViewModel) {
     val backdropPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) vm.importBackdrop(uri)
     }
+    var showEnvDialog by remember { mutableStateOf(false) }
     var importAsMotion by remember { mutableStateOf(false) }
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) vm.importUris(uris, importAsMotion)
@@ -375,6 +376,10 @@ fun ViewerScreen(vm: ViewerViewModel) {
             }
         }
 
+        if (showEnvDialog) {
+            EnvironmentDialog(vm) { showEnvDialog = false }
+        }
+
         vm.error?.let { msg ->
             AlertDialog(
                 onDismissRequest = { },
@@ -529,7 +534,7 @@ fun ViewerScreen(vm: ViewerViewModel) {
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 12.dp),
                 ) {
-                    SettingsSheet(vm, panoramaPicker, backdropPicker)
+                    SettingsSheet(vm, panoramaPicker, backdropPicker, onPickEnvironment = { showEnvDialog = true })
                 }
             }
         }
@@ -640,6 +645,7 @@ private fun SettingsSheet(
     vm: ViewerViewModel,
     panoramaPicker: androidx.activity.result.ActivityResultLauncher<String>,
     backdropPicker: androidx.activity.result.ActivityResultLauncher<String>,
+    onPickEnvironment: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -719,6 +725,14 @@ private fun SettingsSheet(
                 vm.clearPanorama()
                 vm.clearBackdrop()
             }) { Text("清除背景") }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("3D 环境", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onPickEnvironment) {
+                Text(if (vm.environmentId == null) "选择环境" else "更换环境")
+            }
+            Button(onClick = { vm.clearEnvironment() }) { Text("移除环境") }
         }
         Spacer(Modifier.height(8.dp))
         Button(onClick = { vm.exportDiagnostics() }) { Text("导出诊断日志到「下载」") }
