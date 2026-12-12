@@ -19,6 +19,7 @@ Android 工程在 `android/`，资源在 `android/app/src/main/assets/`。
    - `gradle :app:testDebugUnitTest` —— JVM 单元测试（`android/app/src/test/`）
    - `gradle :app:assembleRelease` —— 出 APK
    - 成功后发布到滚动 Release `latest-build`；失败则上传测试报告与 Gradle 日志
+   - 每周一 03:00 UTC 还会定时跑一次（只验证构建，不覆盖 `latest-build`），用来发现上游工具链悄悄变化
 2. 推送 `main` 或 `v*` 标签会自动触发构建。**fork 刚建时 workflow 是关着的**，需要在
    Actions 页点一次「I understand my workflows, go ahead and enable them」（或用 API
    `PUT /repos/{owner}/{repo}/actions/workflows/{id}/enable`）之后 push 才会触发；
