@@ -6,8 +6,8 @@ Blue Archive 学生模型浏览与动作互换工具，**原生 Android 应用**
 本项目是 [kotonbu/ba-motion-swap](https://github.com/kotonbu/ba-motion-swap)（网页版）的 Android 原生移植。
 网页版源码仍保留在仓库根目录（`index.html` / `app.js` 等），本应用的工程在 [`android/`](android/)。
 
-- **下载**：前往 [Releases](https://github.com/qwe123535/ba-motion-swap/releases) 下载 `app-release.apk`
-- **当前版本**：2.3（versionCode 14）
+- **下载**：前往 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases) 下载 `app-release.apk`
+- **当前版本**：2.4（versionCode 15）
 - **系统要求**：Android 8.0（API 26）及以上，需要 OpenGL ES 3.0
 
 ## 功能
@@ -45,18 +45,25 @@ gitmirror、moeyy 等），任意一个成功即缓存到本地。
 
 完整操作说明见 [docs/USAGE.md](docs/USAGE.md)。
 
+## 开发与维护
+
+- 更新日志：[CHANGELOG.md](CHANGELOG.md)
+- 维护说明（发布流程、资源怎么更新、已知坑与待办）：[docs/MAINTENANCE.md](docs/MAINTENANCE.md)
+
 ## 构建
 
 构建全部在 GitHub Actions 云端完成（`.github/workflows/android.yml`），不需要本地安装 Android SDK：
 
-- 推送到 `main` 自动构建 Release APK，并发布到 `latest-build` 这个滚动 Release
-- 构建失败时会把 Gradle 日志发布到 `build-log` Release，方便排查
+- 推送到 `main` 先跑 JVM 单元测试（`app/src/test`，纯 Kotlin 引擎测试），再构建 Release APK，并发布到 `latest-build` 这个滚动 Release
+- 测试或构建失败时会把日志与测试报告作为构建产物上传，Gradle 日志另外发布到 `build-log` Release，方便排查
+- 打 `v*` 标签会自动发布正式 Release
 
 本地构建（需要 JDK 17 + Android SDK）：
 
 ```sh
 cd android
-./gradlew :app:assembleRelease
+./gradlew :app:testDebugUnitTest    # 单元测试
+./gradlew :app:assembleRelease      # 打 APK
 ```
 
 APK 使用仓库内自带的签名密钥（`android/app/keystore/release.jks`）签名，因此后续版本可直接覆盖安装升级。
@@ -73,6 +80,7 @@ android/            Android 原生应用工程
     export/         GIF / APNG / WebM 编码器
     data/           模型清单、下载与缓存、设置
     ui/             Jetpack Compose 中文界面
+  app/src/test/     JVM 单元测试（引擎数学、动画采样、越界保护）
 index.html app.js   原网页版（保留）
 models.json         模型清单（与网页版共用）
 ```

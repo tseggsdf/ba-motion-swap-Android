@@ -32,6 +32,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee test.log
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: |
+            android/app/build/reports/tests
+            android/test.log
+          if-no-files-found: ignore
+
       - name: Build release APK
         run: |
           set -o pipefail

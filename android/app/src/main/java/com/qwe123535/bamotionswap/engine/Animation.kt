@@ -124,11 +124,12 @@ class AnimationPlayer {
     fun apply(scene: Scene) {
         val c = clip ?: return
         val t = scrubTime ?: time
+        val nodes = scene.nodes
         for (track in c.tracks) {
-            val node = scene.nodes[track.node]
-            if (!node.visible && track.path != TrackPath.WEIGHTS) {
-                // still animate hidden nodes: cheap and keeps the pose correct when shown again
-            }
+            // A motion taken from another model can address nodes the target model doesn't have.
+            // Skipping the track keeps the rest of the pose intact instead of crashing the GL thread.
+            if (track.node < 0 || track.node >= nodes.size) continue
+            val node = nodes[track.node]
             when (track.path) {
                 TrackPath.TRANSLATION -> sampleVec3(track, t, node.translation)
                 TrackPath.SCALE -> sampleVec3(track, t, node.scale)
