@@ -74,6 +74,8 @@ class SceneRenderer {
     private var pBackdropRes = -1
     private var pBackdropImageAspect = -1
     private var pBackdropImage = -1
+    private var backdropReady = false
+    private var backdropTried = false
     private val invViewProj = FloatArray(16)
 
     private var pendingModel: LoadedModel? = null
@@ -136,14 +138,6 @@ class SceneRenderer {
         val panoIds = IntArray(1)
         GLES30.glGenVertexArrays(1, panoIds, 0)
         panoramaVao = panoIds[0]
-
-        backdropProgram = Gl.program(Shaders.BACKDROP_VERTEX, Shaders.BACKDROP_FRAGMENT)
-        pBackdropRes = GLES30.glGetUniformLocation(backdropProgram, "uResolution")
-        pBackdropImageAspect = GLES30.glGetUniformLocation(backdropProgram, "uImageAspect")
-        pBackdropImage = GLES30.glGetUniformLocation(backdropProgram, "uImage")
-        val backdropIds = IntArray(1)
-        GLES30.glGenVertexArrays(1, backdropIds, 0)
-        backdropVao = backdropIds[0]
 
         uViewProj = GLES30.glGetUniformLocation(charProgram, "uViewProj")
         uModel = GLES30.glGetUniformLocation(charProgram, "uModel")
@@ -405,6 +399,30 @@ class SceneRenderer {
     }
 
     /** 普通图片背景：铺满屏幕、按 cover 裁切；先画它，全景图（如果开了）再盖上去。 */
+    /**
+     * 背景着色器按需创建：万一这段 GLSL 在某台设备上编译不过，也只丢背景，不会连累整个渲染器初始化。
+     */
+    private fun ensureBackdropProgram(): Boolean {
+        if (backdropReady) return true
+        if (backdropTried) return false
+        backdropTried = true
+        return try {
+            backdropProgram = Gl.program(Shaders.BACKDROP_VERTEX, Shaders.BACKDROP_FRAGMENT)
+            pBackdropRes = GLES30.glGetUniformLocation(backdropProgram, "uResolution")
+            pBackdropImageAspect = GLES30.glGetUniformLocation(backdropProgram, "uImageAspect")
+            pBackdropImage = GLES30.glGetUniformLocation(backdropProgram, "uImage")
+            val ids = IntArray(1)
+            GLES30.glGenVertexArrays(1, ids, 0)
+            backdropVao = ids[0]
+            backdropReady = true
+            true
+        } catch (t: Throwable) {
+            com.qwe123535.bamotionswap.Diagnostics.log("backdrop-fail", com.qwe123535.bamotionswap.Diagnostics.stackTrace(t))
+            lastError = "图片背景不可用: " + (t.message ?: t.toString())
+            false
+        }
+    }
+
     private fun drawBackdrop(state: ViewerState, width: Int, height: Int) {
         val bitmap = state.backdropBitmap
         if (bitmap != null) {
@@ -415,6 +433,7 @@ class SceneRenderer {
             bitmap.recycle()
         }
         if (!state.backdropEnabled || backdropTexture == 0 || width <= 0 || height <= 0) return
+        if (!ensureBackdropProgram()) return
         GLES30.glDisable(GLES30.GL_DEPTH_TEST)
         GLES30.glDepthMask(false)
         GLES30.glUseProgram(backdropProgram)
