@@ -3,6 +3,12 @@
 正式版 APK 见 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases)；
 每次推送到 `main` 也会生成滚动构建 `latest-build`。
 
+## v4.2
+
+- 3D 环境支持**导入自定义模型**：环境选择框里「导入自定义模型…」，支持 GLB / glTF / OBJ / STL / PLY
+  （单文件导入，glTF 建议用自包含的 GLB；自定义环境不写进设置，重启后需要重新导入）
+- 自定义环境同样支持旋转 / 缩放 / 升降微调，选中游戏家具或「无环境」会清掉自定义环境
+
 ## v4.1
 
 - **AGP 9.5.3 + Gradle 9.6.0**：AGP 9 起内置 Kotlin 支持，`org.jetbrains.kotlin.android` 插件已移除

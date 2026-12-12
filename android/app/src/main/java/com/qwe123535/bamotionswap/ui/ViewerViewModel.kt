@@ -961,6 +961,12 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     var environmentId by mutableStateOf<String?>(null)
         private set
 
+    /** 从本地文件导入的环境名（自定义 GLB / OBJ / STL / PLY）；和 environmentId 互斥。 */
+    var customEnvironment by mutableStateOf<String?>(null)
+        private set
+
+    val environmentActive: Boolean get() = environmentId != null || customEnvironment != null
+
     /** 环境摆放：绕 Y 旋转（度）、缩放、升降。UI 改这里，渲染器每帧据此算矩阵。 */
     var environmentYaw by mutableStateOf(0f)
         private set
@@ -1003,6 +1009,7 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
                 loadingText = "加载环境"
                 val model = loadModelFromPath("furniture/" + furnitureId + ".glb", furnitureId)
                 environmentId = furnitureId
+                customEnvironment = null
                 prefs.environmentId = furnitureId
                 if (resetPlacement) resetEnvironmentPlacement()
                 val view = glView
@@ -1011,6 +1018,41 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
                     view.state.environmentEnabled = true
                 }
                 Diagnostics.log("env", "loaded " + furnitureId)
+            } catch (t: Throwable) {
+                Diagnostics.log("env-fail", Diagnostics.stackTrace(t))
+                error = t.message ?: t.toString()
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    /** 从本地文件导入一个模型当 3D 环境（自定义环境不写进设置，重启后不恢复）。 */
+    fun importEnvironment(uri: android.net.Uri) {
+        viewModelScope.launch {
+            loading = true
+            error = null
+            progress = 0f
+            try {
+                val name = queryDisplayName(uri) ?: "自定义环境"
+                if (!ModelImporter.isModelFile(name)) {
+                    throw IllegalStateException("不支持的文件类型（支持 glb / gltf / obj / stl / ply，建议用 glb）")
+                }
+                loadingText = "导入环境"
+                val bytes = withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                } ?: throw IllegalStateException("无法读取这个文件")
+                val model = withContext(Dispatchers.Default) { ModelImporter.import(name, bytes) }
+                environmentId = null
+                customEnvironment = name
+                prefs.environmentId = null
+                resetEnvironmentPlacement()
+                val view = glView
+                if (view != null) {
+                    view.state.environmentModel = model
+                    view.state.environmentEnabled = true
+                }
+                Diagnostics.log("env", "imported custom environment " + name + " meshes=" + model.meshes.size)
             } catch (t: Throwable) {
                 Diagnostics.log("env-fail", Diagnostics.stackTrace(t))
                 error = t.message ?: t.toString()
@@ -1033,6 +1075,7 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearEnvironment() {
         environmentId = null
+        customEnvironment = null
         prefs.environmentId = null
         val view = glView ?: return
         view.state.environmentEnabled = false

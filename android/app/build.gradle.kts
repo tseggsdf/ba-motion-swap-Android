@@ -18,8 +18,8 @@ android {
         applicationId = "ba.modsirnc.com"
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "4.1"
+        versionCode = 26
+        versionName = "4.2"
     }
 
     signingConfigs {

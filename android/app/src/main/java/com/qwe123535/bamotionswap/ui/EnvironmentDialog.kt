@@ -1,5 +1,7 @@
 package com.qwe123535.bamotionswap.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +29,12 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun EnvironmentDialog(vm: ViewerViewModel, onDismiss: () -> Unit) {
     val names = vm.furnitureNames()
+    val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            vm.importEnvironment(uri)
+            onDismiss()
+        }
+    }
     val ids = remember(vm.cafeData) {
         vm.cafeData?.interactions?.map { it.furnitureId }?.distinct()?.sorted() ?: emptyList()
     }
@@ -40,6 +48,14 @@ fun EnvironmentDialog(vm: ViewerViewModel, onDismiss: () -> Unit) {
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { modelPicker.launch(arrayOf("*/*")) }) {
+                        Text("导入自定义模型…")
+                    }
+                    if (vm.customEnvironment != null) {
+                        Text("当前：${vm.customEnvironment}", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
