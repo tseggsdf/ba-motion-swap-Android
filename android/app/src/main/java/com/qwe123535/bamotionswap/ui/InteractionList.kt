@@ -25,27 +25,41 @@ import com.qwe123535.bamotionswap.interaction.Interaction
 import com.qwe123535.bamotionswap.interaction.VictoryGroup
 
 private sealed class InteractionRow {
-    class Cafe(val interaction: Interaction) : InteractionRow()
-    class Victory(val group: VictoryGroup) : InteractionRow()
-    val title: String
-        get() = when (this) {
-            is Cafe -> interaction.furnitureId.replace('_', ' ')
-            is Victory -> "胜利动作 · " + group.slots.joinToString(" / ") { it.model }
-        }
-    val subtitle: String
-        get() = when (this) {
-            is Cafe -> "家具互动 · " + interaction.participantCount + " 人 · " + String.format("%.1f", interaction.duration) + "s"
-            is Victory -> "胜利动作 · " + group.slots.size + " 人"
-        }
+    abstract val title: String
+    abstract val subtitle: String
+
+    /** [iconAsset] 为空表示这件家具没有图标（少数活动家具 SchaleDB 没有图），只显示文字。 */
+    class Cafe(
+        override val title: String,
+        override val subtitle: String,
+        val interaction: Interaction,
+        val iconAsset: String,
+    ) : InteractionRow()
+
+    class Victory(
+        override val title: String,
+        override val subtitle: String,
+        val group: VictoryGroup,
+    ) : InteractionRow()
 }
 
 @Composable
 fun InteractionListPane(vm: ViewerViewModel, onPickCafe: (Interaction) -> Unit, onPickVictory: (VictoryGroup) -> Unit) {
     val cafe = vm.cafeData
-    val rows = remember(cafe, vm.victoryGroups) {
+    val furnitureNames = vm.furnitureNames()
+    val rows = remember(cafe, vm.victoryGroups, furnitureNames) {
         val list = ArrayList<InteractionRow>()
-        cafe?.interactions?.sortedBy { it.furnitureId }?.forEach { list.add(InteractionRow.Cafe(it)) }
-        vm.victoryGroups.forEach { list.add(InteractionRow.Victory(it)) }
+        cafe?.interactions?.sortedBy { it.furnitureId }?.forEach { it ->
+            list.add(
+                InteractionRow.Cafe(
+                    title = it.displayName(furnitureNames),
+                    subtitle = "家具互动 · " + it.participantCount + " 人 · " + String.format("%.1f", it.duration) + "s",
+                    interaction = it,
+                    iconAsset = "icons/furniture/" + it.furnitureId + ".webp",
+                )
+            )
+        }
+        vm.victoryGroups.forEach { list.add(InteractionRow.Victory("胜利动作 · " + it.slots.joinToString(" / ") { s -> s.model }, "胜利动作 · " + it.slots.size + " 人", it)) }
         list
     }
 
@@ -74,6 +88,9 @@ fun InteractionListPane(vm: ViewerViewModel, onPickCafe: (Interaction) -> Unit, 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (row is InteractionRow.Cafe) {
+                        ModelIconFromAssets(row.iconAsset, size = 40)
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(row.title, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2)
                         Text(row.subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

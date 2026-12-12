@@ -3,6 +3,14 @@
 正式版 APK 见 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases)；
 每次推送到 `main` 也会生成滚动构建 `latest-build`。
 
+## v2.6
+
+- 家具互动列表现在显示**家具图标预览**（SchaleDB 图标，202 件），标题也用家具名而不是内部 id
+  —— 对应上游 issue #11 的「家具列表只有文字」
+- 动作列表隐藏 Unity 录制残留的 `Recorded*` 动画（没有骨骼轨道，网页版同样不列）
+- 新增 `tools/fetch_furniture_icons.mjs`：按互动数据批量抓家具图标（带并发与 --check）
+- 新增 visibleClips 单元测试
+
 ## v2.5
 
 - 新增按**学校 / 社团**分类筛选：模型列表上方一排学校标签，选中学校后再出现该学校的社团标签

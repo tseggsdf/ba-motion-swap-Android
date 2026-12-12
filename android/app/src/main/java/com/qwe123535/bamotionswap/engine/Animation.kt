@@ -243,3 +243,12 @@ class AnimationPlayer {
         }
     }
 }
+
+/**
+ * 隐藏 Unity 录制工具留下的 `Recorded*` 动画：它们没有骨骼轨道，网页版同样不列出，
+ * 留在动作列表里只会让人误选。
+ */
+fun visibleClips(clips: List<Clip>): List<Clip> {
+    val hasRecorded = clips.any { it.name.startsWith("Recorded", ignoreCase = true) }
+    return if (hasRecorded) clips.filterNot { it.name.startsWith("Recorded", ignoreCase = true) } else clips
+}

@@ -15,13 +15,15 @@ Android 工程在 `android/`，资源在 `android/app/src/main/assets/`。
 
 ## 日常流程
 
-1. 改动落在 `main` 分支，推送即触发 CI：
+1. 改动落在 `main` 分支，CI 做两件事：
    - `gradle :app:testDebugUnitTest` —— JVM 单元测试（`android/app/src/test/`）
    - `gradle :app:assembleRelease` —— 出 APK
    - 成功后发布到滚动 Release `latest-build`；失败则上传测试报告与 Gradle 日志
-2. 要发正式版：改 `android/app/build.gradle.kts` 的 `versionCode` / `versionName`，
+2. **推送不会自动触发构建**：这个 fork 上的 `push` 事件不触发 workflow（GitHub 对 fork 的限制），
+   推完要用 `workflow_dispatch` 手动跑一次（带 tag 时传 `ref: refs/tags/vX.Y`，会发布正式 Release）。
+3. 要发正式版：改 `android/app/build.gradle.kts` 的 `versionCode` / `versionName`，
    更新 `CHANGELOG.md` 与 README 的「当前版本」，然后 `git tag vX.Y && git push origin vX.Y`。
-3. APK 用仓库内自带密钥 `android/app/keystore/release.jks` 签名，覆盖安装不会掉数据。
+4. APK 用仓库内自带密钥 `android/app/keystore/release.jks` 签名，覆盖安装不会掉数据。
    **这个密钥在 git 里，别公开分发仓库以外的 APK 时用错密钥**。
 
 ## 资源维护
@@ -30,6 +32,7 @@ Android 工程在 `android/`，资源在 `android/app/src/main/assets/`。
 | --- | --- | --- |
 | `models.json` | [kotonbu/BlueArchiveModels](https://github.com/kotonbu/BlueArchiveModels) | `tools/make_manifest.py`（需要 python3 + 网络），会把清单固定到模型仓库当时的 commit |
 | `icons/*.webp` | SchaleDB / BA wiki | 同上脚本下载；NPC 图标是手工放的 `npc_<name>.webp` |
+| `icons/furniture/*.webp` | SchaleDB 家具图标 | `node tools/fetch_furniture_icons.mjs`（并发下载，`--check` 只报告缺哪些） |
 | `name-zh.json` | 本仓库维护 | `node tools/gen-name-zh.js`，新增学生要在脚本里补基础名/变体名 |
 | `furniture-names.json`、`victory-interactions.json`、`field-interactions.json` | 上游网页版仓库 | 直接同步上游同名文件 |
 | `student-info.json` | 上游网页版仓库（SchaleDB 分类表） | 直接同步上游同名文件；模型靠 SchaleDB 图标 id 与学生对上 |
@@ -70,7 +73,8 @@ android/app/src/test/  JVM 单元测试（不依赖 Android 框架的部分）
 
 ## 待办（按优先级）
 
-- [ ] 家具图标预览 + 自定义家具（对应上游 issue #11）
+- [x] 家具图标预览（v2.6，202 件；8 件活动家具 SchaleDB 无图）
+- [ ] 自定义家具导入（对应上游 issue #11 的另一半）
 - [x] 按学校 / 社团分类筛选与分类搜索（v2.5）
 - [ ] 自定义背景与 3D 环境、环境着色器选项
 - [ ] 家具动作带动身体切换（body switch）、隐藏 `Recorded*` 空片段

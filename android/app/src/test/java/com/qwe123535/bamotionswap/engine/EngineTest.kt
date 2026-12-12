@@ -267,6 +267,16 @@ class EngineTest {
         assertClose(5f, node.translation[0])
     }
 
+    // ---- clip list ---------------------------------------------------------------------------
+
+    @Test
+    fun recordedClipsAreHidden() {
+        val idle = Clip("Idle", 1f, emptyList())
+        val recorded = Clip("Recorded (1)", 1f, emptyList())
+        assertEquals(listOf(idle), visibleClips(listOf(idle, recorded)))
+        assertEquals(listOf(idle), visibleClips(listOf(idle)))
+    }
+
     // ---- JSON --------------------------------------------------------------------------------
 
     @Test

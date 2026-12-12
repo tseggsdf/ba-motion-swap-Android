@@ -16,6 +16,7 @@ import com.qwe123535.bamotionswap.data.LinkGroupStore
 import com.qwe123535.bamotionswap.data.Prefs
 import com.qwe123535.bamotionswap.data.StudentInfo
 import com.qwe123535.bamotionswap.engine.Clip
+import com.qwe123535.bamotionswap.engine.visibleClips
 import com.qwe123535.bamotionswap.engine.LoadedModel
 import com.qwe123535.bamotionswap.engine.ModelLoader
 import com.qwe123535.bamotionswap.gltf.GltfDoc
@@ -349,31 +350,28 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
                 if (isMotion) {
                     motionModel = model
                     motionSwap = true
-                    clips = model.clips
+                    val playable = visibleClips(model.clips)
+                    clips = playable
                     clipIndex = 0
                     val view = glView
                     if (view != null) {
                         view.state.motionModel = model
                         view.state.motionSwap = true
-                        view.state.motionPlayer.setClip(model.clips.firstOrNull())
+                        view.state.motionPlayer.setClip(playable.firstOrNull())
                         view.state.motionPlayer.playing = playing
                         view.state.motionPlayer.speed = speed
                         view.state.motionPlayer.loop = loop
                     }
                 } else {
                     currentModel = model
-                    if (motionModel != null && motionSwap) {
-                        clips = motionModel!!.clips
-                    } else {
-                        clips = model.clips
-                    }
+                    clips = visibleClips(if (motionModel != null && motionSwap) motionModel!!.clips else model.clips)
                     clipIndex = 0
                     val view = glView
                     if (view != null) {
                         val st = view.state
                         st.model = model
                         if (!keepCamera) st.frameRequested = true
-                        st.player.setClip(model.clips.firstOrNull())
+                        st.player.setClip(visibleClips(model.clips).firstOrNull())
                         st.player.playing = playing
                         st.player.speed = speed
                         st.player.loop = loop
