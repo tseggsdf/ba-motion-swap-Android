@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -75,7 +76,10 @@ fun ModelListPane(
     onPick: (ModelEntry) -> Unit,
 ) {
     var search by remember { mutableStateOf(vm.query) }
-    val models = remember(vm.query, vm.onlyDownloaded, vm.onlyStudents, vm.onlyNpc, vm.manifest, vm.cachedBytes) {
+    val models = remember(
+        vm.query, vm.onlyDownloaded, vm.onlyStudents, vm.onlyNpc, vm.onlyFavorites,
+        vm.schoolFilter, vm.clubFilter, vm.manifest, vm.cachedBytes, vm.favorites,
+    ) {
         vm.filteredModels()
     }
 
@@ -108,7 +112,7 @@ fun ModelListPane(
                         .padding(start = 8.dp),
                     decorationBox = { inner ->
                         if (search.isEmpty()) {
-                            Text("搜索学生（/）", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                            Text("搜索学生 / 学校 / 社团（/）", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                         }
                         inner()
                     },
@@ -137,6 +141,62 @@ fun ModelListPane(
                 onClick = { vm.onlyFavorites = !vm.onlyFavorites },
                 label = { Text("收藏") },
             )
+        }
+
+        val schools = remember(vm.manifest) { vm.schoolCodes() }
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            item {
+                FilterChip(
+                    selected = vm.schoolFilter == null,
+                    onClick = {
+                        vm.schoolFilter = null
+                        vm.clubFilter = null
+                    },
+                    label = { Text("全部学校") },
+                )
+            }
+            items(schools, key = { it }) { code ->
+                FilterChip(
+                    selected = vm.schoolFilter == code,
+                    onClick = {
+                        vm.schoolFilter = if (vm.schoolFilter == code) null else code
+                        vm.clubFilter = null
+                    },
+                    label = { Text(vm.schoolLabel(code)) },
+                )
+            }
+        }
+
+        if (vm.schoolFilter != null) {
+            val clubs = remember(vm.schoolFilter, vm.manifest) { vm.clubCodes() }
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item {
+                    FilterChip(
+                        selected = vm.clubFilter == null,
+                        onClick = { vm.clubFilter = null },
+                        label = { Text("全部社团") },
+                    )
+                }
+                items(clubs, key = { it }) { code ->
+                    FilterChip(
+                        selected = vm.clubFilter == code,
+                        onClick = { vm.clubFilter = if (vm.clubFilter == code) null else code },
+                        label = { Text(vm.clubLabel(code)) },
+                    )
+                }
+            }
         }
 
         Text(

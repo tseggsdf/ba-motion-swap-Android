@@ -14,6 +14,7 @@ import com.qwe123535.bamotionswap.data.LinkEntry
 import com.qwe123535.bamotionswap.data.LinkGroup
 import com.qwe123535.bamotionswap.data.LinkGroupStore
 import com.qwe123535.bamotionswap.data.Prefs
+import com.qwe123535.bamotionswap.data.StudentInfo
 import com.qwe123535.bamotionswap.engine.Clip
 import com.qwe123535.bamotionswap.engine.LoadedModel
 import com.qwe123535.bamotionswap.engine.ModelLoader
@@ -38,6 +39,9 @@ class LocalAsset(val name: String, val model: LoadedModel, val isMotion: Boolean
 class ViewerViewModel(app: Application) : AndroidViewModel(app) {
 
     val repo = ModelRepository(app)
+
+    /** SchaleDB 学生分类数据（学校 / 社团 / 角色…）；文件缺失时为空表，分类筛选自动不生效。 */
+    val studentInfo: StudentInfo by lazy { StudentInfo.load(app) }
     val prefs = Prefs(app)
 
     var glView: ViewerGlView? = null
@@ -56,6 +60,10 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     var onlyDownloaded by mutableStateOf(false)
     var onlyStudents by mutableStateOf(false)
     var onlyNpc by mutableStateOf(false)
+
+    /** 分类筛选：学校 / 社团，null 表示不限。 */
+    var schoolFilter by mutableStateOf<String?>(null)
+    var clubFilter by mutableStateOf<String?>(null)
 
     var current by mutableStateOf<ModelEntry?>(null)
         private set
@@ -258,18 +266,43 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     fun filteredModels(): List<ModelEntry> {
         val m = manifest ?: return emptyList()
         val q = query.trim().lowercase()
+        val school = schoolFilter
+        val club = clubFilter
+        val info = studentInfo
         return m.models.filter { e ->
             if (onlyFavorites && !favorites.contains(e.name)) return@filter false
             if (q.isNotEmpty()) {
                 val zh = repo.chineseNames[e.name] ?: ""
-                if (!e.name.lowercase().contains(q) && !e.base.lowercase().contains(q) && !zh.contains(q)) return@filter false
+                val byName = e.name.lowercase().contains(q) || e.base.lowercase().contains(q) || zh.contains(q)
+                // 分类名也参与搜索："trinity"、"格黑娜"、"healer" 都能命中
+                if (!byName && info.tagNames(e).none { it.lowercase().contains(q) }) return@filter false
             }
+            if (school != null && info.code(e, "school") != school) return@filter false
+            if (club != null && info.code(e, "club") != club) return@filter false
             if (onlyDownloaded && !repo.isCached(e)) return@filter false
             if (onlyStudents && e.isNpc) return@filter false
             if (onlyNpc && !e.isNpc) return@filter false
             true
         }
     }
+
+    fun schoolCodes(): List<String> = studentInfo.codes("school")
+
+    /** 社团按当前选中的学校收窄；没选学校时给出全部。 */
+    fun clubCodes(): List<String> {
+        val all = studentInfo.codes("club")
+        val school = schoolFilter ?: return all
+        val m = manifest ?: return emptyList()
+        val present = HashSet<String>()
+        for (e in m.models) {
+            if (studentInfo.code(e, "school") == school) studentInfo.code(e, "club")?.let { present.add(it) }
+        }
+        return all.filter { it in present }
+    }
+
+    fun schoolLabel(code: String): String = studentInfo.label("school", code)
+
+    fun clubLabel(code: String): String = studentInfo.label("club", code)
 
     fun selectModel(entry: ModelEntry) {
         if (current?.name == entry.name && currentModel != null) return

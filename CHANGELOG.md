@@ -3,6 +3,13 @@
 正式版 APK 见 [Releases](https://github.com/tseggsdf/ba-motion-swap-Android/releases)；
 每次推送到 `main` 也会生成滚动构建 `latest-build`。
 
+## v2.5
+
+- 新增按**学校 / 社团**分类筛选：模型列表上方一排学校标签，选中学校后再出现该学校的社团标签
+- 搜索框现在也认分类名：`trinity`、`格黑娜`、`healer` 这类学校 / 社团 / 角色名都能命中
+- 分类数据来自上游网页版的 `student-info.json`（SchaleDB），模型按 SchaleDB 图标 id 与学生对上
+- 新增 `StudentInfoTest` 单元测试（分类表解析、图标 id 映射、NPC 无分类、中文标签回退）
+
 ## v2.4
 
 - 模型库同步到 `kotonbu/BlueArchiveModels@f7e7004`：模型 334 → 335，新增 **志美子（魔法少女）**

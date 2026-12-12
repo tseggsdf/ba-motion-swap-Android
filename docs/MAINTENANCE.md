@@ -32,12 +32,13 @@ Android 工程在 `android/`，资源在 `android/app/src/main/assets/`。
 | `icons/*.webp` | SchaleDB / BA wiki | 同上脚本下载；NPC 图标是手工放的 `npc_<name>.webp` |
 | `name-zh.json` | 本仓库维护 | `node tools/gen-name-zh.js`，新增学生要在脚本里补基础名/变体名 |
 | `furniture-names.json`、`victory-interactions.json`、`field-interactions.json` | 上游网页版仓库 | 直接同步上游同名文件 |
+| `student-info.json` | 上游网页版仓库（SchaleDB 分类表） | 直接同步上游同名文件；模型靠 SchaleDB 图标 id 与学生对上 |
 | `cafe_interactions.json`（Android 专用） | 由家具互动数据加工 | **目前没有生成脚本**，改它之前先补脚本（见待办） |
 
 快速同步上游资源的做法（不跑 python，直接取上游生成好的清单）：
 
 ```sh
-for f in models.json furniture-names.json victory-interactions.json field-interactions.json; do
+for f in models.json student-info.json furniture-names.json victory-interactions.json field-interactions.json; do
   curl -fsSL "https://raw.githubusercontent.com/kotonbu/ba-motion-swap/main/$f" -o "$f"
 done
 node tools/gen-name-zh.js          # 重新生成中文名，缺失会报出来
@@ -70,7 +71,7 @@ android/app/src/test/  JVM 单元测试（不依赖 Android 框架的部分）
 ## 待办（按优先级）
 
 - [ ] 家具图标预览 + 自定义家具（对应上游 issue #11）
-- [ ] 按学校 / 社团 / 角色分类搜索（需要上游 `student-info.json`）
+- [x] 按学校 / 社团分类筛选与分类搜索（v2.5）
 - [ ] 自定义背景与 3D 环境、环境着色器选项
 - [ ] 家具动作带动身体切换（body switch）、隐藏 `Recorded*` 空片段
 - [ ] `cafe_interactions.json` 的生成脚本
