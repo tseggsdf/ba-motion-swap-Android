@@ -14,7 +14,7 @@ Blue Archive 学生模型浏览与动作互换工具，**原生 Android 应用**
 
 | 功能 | 说明 |
 | --- | --- |
-| 模型浏览 | 334 个学生 / NPC / 载具模型，内置图标、中文名、收藏与最近使用 |
+| 模型浏览 | 335 个学生 / NPC / 载具模型，内置图标、中文名、收藏与最近使用 |
 | 原生渲染 | 自研 GLB 解析器 + GLES3 骨骼蒙皮（最多 4 骨影响/顶点）、形变目标（嘴型）、卡通着色、描边 |
 | 动画播放 | 播放 / 暂停 / 拖动时间轴 / 变速 / 循环 / 逐帧步进 |
 | 动作互换 | 任选一个模型作为「动作来源」，其动画按世界空间旋转逐帧转移到当前模型，身高按比例缩放 |
@@ -33,7 +33,7 @@ Blue Archive 学生模型浏览与动作互换工具，**原生 Android 应用**
 ## 模型资源
 
 模型从 [kotonbu/BlueArchiveModels](https://github.com/kotonbu/BlueArchiveModels) 拉取，
-版本固定为 `models.json` 中记录的 commit（`bfd8d00e082f9b026d6736557b9ee68c70cb7a5d`），
+版本固定为 `models.json` 中记录的 commit（`f7e700411cc58633148a6478ae76b76f1a5c99e7`），
 文件通过 `raw.githubusercontent.com` 按需下载。
 
 考虑到部分网络环境无法直连，下载时会依次尝试多个镜像（jsDelivr、ghproxy、gh-proxy、ghfast、
