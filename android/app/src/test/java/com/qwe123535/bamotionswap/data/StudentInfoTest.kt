@@ -78,6 +78,15 @@ class StudentInfoTest {
         assertEquals("Abydos High School", info.label("school", "Abydos"))
     }
 
+    /** Japanese club names are kanji-only, so they sit in the same block as the Chinese ones. */
+    @Test
+    fun labelSkipsJapaneseKanjiOnlyNames() {
+        val info = StudentInfo.parse(
+            """{"categories":["club"],"values":{"club":{"BookClub":["bookclub","図書委員会","도서부","圖書委員會","图书委员会"]}},"students":{},"npcs":{}}"""
+        )
+        assertEquals("图书委员会", info.label("club", "BookClub"))
+    }
+
     @Test
     fun emptyTableIsHarmless() {
         val info = StudentInfo.EMPTY

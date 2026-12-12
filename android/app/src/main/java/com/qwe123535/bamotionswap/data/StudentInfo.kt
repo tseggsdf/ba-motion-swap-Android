@@ -67,9 +67,22 @@ class StudentInfo(
      * Human label for a category value. Prefers a Chinese name (the table carries English, Japanese,
      * Korean and two Chinese variants), falls back to the English one in title case.
      */
+    /**
+     * Human label for a category value. The table lists names as English, Japanese, Korean, then
+     * Chinese (traditional before simplified); Japanese club names are often kanji-only and would
+     * pass a naive "contains CJK" test, so only the block after the last Korean name is considered.
+     * Among those, the shortest wins (ties go to the later, simplified one).
+     */
     fun label(category: String, code: String): String {
         val names = values[category]?.get(code) ?: return code
-        names.firstOrNull { it.isNotEmpty() && it.all { ch -> ch.code in 0x4E00..0x9FFF } }?.let { return it }
+        val afterKorean = names.drop(names.indexOfLast { n -> n.any { it.code in 0xAC00..0xD7AF } } + 1)
+        val chinese = afterKorean.filter { n ->
+            n.any { it.code in 0x4E00..0x9FFF } && n.none { it.code in 0x3040..0x30FF }
+        }
+        if (chinese.isNotEmpty()) {
+            val shortest = chinese.minOf { it.length }
+            return chinese.last { it.length == shortest }.replaceFirstChar { it.uppercaseChar() }
+        }
         val first = names.firstOrNull { it.isNotEmpty() } ?: return code
         return first.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } }
     }
