@@ -161,6 +161,33 @@ void main() {
 }
 """
 
+    /** 普通图片背景：一个铺满屏幕的三角形，按 cover 规则裁切采样。 */
+    val BACKDROP_VERTEX = """#version 300 es
+precision highp float;
+void main() {
+    vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+    gl_Position = vec4(p, 1.0, 1.0);
+}
+"""
+
+    val BACKDROP_FRAGMENT = """#version 300 es
+precision highp float;
+uniform vec2 uResolution;
+uniform float uImageAspect;
+uniform sampler2D uImage;
+out vec4 fragColor;
+void main() {
+    float screenA = uResolution.x / max(uResolution.y, 1.0);
+    float dispW = 1.0;
+    float dispH = 1.0;
+    if (screenA > uImageAspect) dispH = screenA / uImageAspect; else dispW = uImageAspect / screenA;
+    vec2 s = gl_FragCoord.xy / uResolution;
+    vec2 uv = vec2((s.x - 0.5) / dispW + 0.5, (s.y - 0.5) / dispH + 0.5);
+    uv.y = 1.0 - uv.y;
+    fragColor = vec4(texture(uImage, uv).rgb, 1.0);
+}
+"""
+
     val SHADOW_VERTEX = """#version 300 es
 precision highp float;
 layout(location = 0) in vec2 aPos;

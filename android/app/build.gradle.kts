@@ -19,8 +19,8 @@ android {
         applicationId = "ba.modsirnc.com"
         minSdk = 26
         targetSdk = 35
-        versionCode = 17
-        versionName = "2.6"
+        versionCode = 18
+        versionName = "2.7"
         resourceConfigurations += listOf("zh", "zh-rCN", "en")
     }
 

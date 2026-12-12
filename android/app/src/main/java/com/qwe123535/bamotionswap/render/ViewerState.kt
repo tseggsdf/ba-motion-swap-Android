@@ -37,6 +37,10 @@ class ViewerState {
 
     @Volatile var mouthEnabled = true
 
+    /** 普通图片背景（cover 铺满）。和全景图同时存在时全景图盖在上面。 */
+    @Volatile var backdropBitmap: android.graphics.Bitmap? = null
+    @Volatile var backdropEnabled = false
+
     /** Set by the UI; the renderer uploads it as the equirectangular background and clears it. */
     @Volatile var panoramaBitmap: android.graphics.Bitmap? = null
     @Volatile var panoramaEnabled = true

@@ -957,6 +957,39 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** 普通图片背景：不像全景图那样绕一圈，直接 cover 铺满屏幕。 */
+    fun importBackdrop(uri: android.net.Uri) {
+        viewModelScope.launch {
+            try {
+                val bmp = withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openInputStream(uri)?.use {
+                        android.graphics.BitmapFactory.decodeStream(it)
+                    }
+                }
+                if (bmp != null) {
+                    val scaled = if (bmp.width > 4096) {
+                        android.graphics.Bitmap.createScaledBitmap(bmp, 4096, (bmp.height * 4096 / bmp.width).coerceAtLeast(1), true)
+                    } else bmp
+                    val view = glView ?: return@launch
+                    view.state.panoramaEnabled = false
+                    view.state.panoramaBitmap = null
+                    view.state.backdropBitmap = scaled
+                    view.state.backdropEnabled = true
+                } else {
+                    error = "无法解码这张图片"
+                }
+            } catch (t: Throwable) {
+                error = t.message ?: t.toString()
+            }
+        }
+    }
+
+    fun clearBackdrop() {
+        val view = glView ?: return
+        view.state.backdropEnabled = false
+        view.state.backdropBitmap = null
+    }
+
     fun clearPanorama() {
         val view = glView ?: return
         view.state.panoramaEnabled = false

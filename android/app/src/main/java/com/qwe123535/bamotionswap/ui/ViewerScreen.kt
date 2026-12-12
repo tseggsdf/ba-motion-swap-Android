@@ -85,6 +85,9 @@ fun ViewerScreen(vm: ViewerViewModel) {
     val panoramaPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) vm.importPanorama(uri)
     }
+    val backdropPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.importBackdrop(uri)
+    }
     var importAsMotion by remember { mutableStateOf(false) }
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) vm.importUris(uris, importAsMotion)
@@ -526,7 +529,7 @@ fun ViewerScreen(vm: ViewerViewModel) {
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 12.dp),
                 ) {
-                    SettingsSheet(vm, panoramaPicker)
+                    SettingsSheet(vm, panoramaPicker, backdropPicker)
                 }
             }
         }
@@ -633,7 +636,11 @@ private fun CameraButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SettingsSheet(vm: ViewerViewModel, panoramaPicker: androidx.activity.result.ActivityResultLauncher<String>) {
+private fun SettingsSheet(
+    vm: ViewerViewModel,
+    panoramaPicker: androidx.activity.result.ActivityResultLauncher<String>,
+    backdropPicker: androidx.activity.result.ActivityResultLauncher<String>,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -701,10 +708,17 @@ private fun SettingsSheet(vm: ViewerViewModel, panoramaPicker: androidx.activity
             Button(onClick = { vm.clearMotion() }) { Text("取消动作来源") }
         }
         Spacer(Modifier.height(8.dp))
-        Text("360° 场景背景", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("场景背景", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { panoramaPicker.launch("image/*") }) { Text("导入全景图") }
-            Button(onClick = { vm.clearPanorama() }) { Text("清除背景") }
+            Button(onClick = { backdropPicker.launch("image/*") }) { Text("导入图片背景") }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                vm.clearPanorama()
+                vm.clearBackdrop()
+            }) { Text("清除背景") }
         }
         Spacer(Modifier.height(8.dp))
         Button(onClick = { vm.exportDiagnostics() }) { Text("导出诊断日志到「下载」") }

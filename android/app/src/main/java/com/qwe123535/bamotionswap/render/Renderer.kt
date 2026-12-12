@@ -67,6 +67,13 @@ class SceneRenderer {
     private var pInvViewProj = -1
     private var pCamPos = -1
     private var pPano = -1
+    private var backdropProgram = 0
+    private var backdropVao = 0
+    private var backdropTexture = 0
+    private var backdropAspect = 1f
+    private var pBackdropRes = -1
+    private var pBackdropImageAspect = -1
+    private var pBackdropImage = -1
     private val invViewProj = FloatArray(16)
 
     private var pendingModel: LoadedModel? = null
@@ -125,6 +132,14 @@ class SceneRenderer {
         val panoIds = IntArray(1)
         GLES30.glGenVertexArrays(1, panoIds, 0)
         panoramaVao = panoIds[0]
+
+        backdropProgram = Gl.program(Shaders.BACKDROP_VERTEX, Shaders.BACKDROP_FRAGMENT)
+        pBackdropRes = GLES30.glGetUniformLocation(backdropProgram, "uResolution")
+        pBackdropImageAspect = GLES30.glGetUniformLocation(backdropProgram, "uImageAspect")
+        pBackdropImage = GLES30.glGetUniformLocation(backdropProgram, "uImage")
+        val backdropIds = IntArray(1)
+        GLES30.glGenVertexArrays(1, backdropIds, 0)
+        backdropVao = backdropIds[0]
 
         uViewProj = GLES30.glGetUniformLocation(charProgram, "uViewProj")
         uModel = GLES30.glGetUniformLocation(charProgram, "uModel")
@@ -385,6 +400,32 @@ class SceneRenderer {
         }
     }
 
+    /** 普通图片背景：铺满屏幕、按 cover 裁切；先画它，全景图（如果开了）再盖上去。 */
+    private fun drawBackdrop(state: ViewerState, width: Int, height: Int) {
+        val bitmap = state.backdropBitmap
+        if (bitmap != null) {
+            state.backdropBitmap = null
+            if (backdropTexture != 0) GLES30.glDeleteTextures(1, intArrayOf(backdropTexture), 0)
+            backdropAspect = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1).toFloat()
+            backdropTexture = createTextureFromBitmap(bitmap, repeat = false)
+            bitmap.recycle()
+        }
+        if (!state.backdropEnabled || backdropTexture == 0 || width <= 0 || height <= 0) return
+        GLES30.glDisable(GLES30.GL_DEPTH_TEST)
+        GLES30.glDepthMask(false)
+        GLES30.glUseProgram(backdropProgram)
+        GLES30.glUniform2f(pBackdropRes, width.toFloat(), height.toFloat())
+        GLES30.glUniform1f(pBackdropImageAspect, backdropAspect)
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, backdropTexture)
+        GLES30.glUniform1i(pBackdropImage, 0)
+        GLES30.glBindVertexArray(backdropVao)
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
+        GLES30.glBindVertexArray(0)
+        GLES30.glDepthMask(true)
+        GLES30.glEnable(GLES30.GL_DEPTH_TEST)
+    }
+
     private fun drawPanorama(state: ViewerState) {
         val bitmap = state.panoramaBitmap
         if (bitmap != null) {
@@ -472,6 +513,7 @@ class SceneRenderer {
         val aspect = if (height > 0) width.toFloat() / height.toFloat() else 1f
         state.camera.update(aspect)
 
+        drawBackdrop(state, width, height)
         drawPanorama(state)
 
         GLES30.glDisable(GLES30.GL_CULL_FACE)
