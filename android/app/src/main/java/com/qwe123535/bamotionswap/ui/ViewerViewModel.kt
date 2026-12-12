@@ -969,25 +969,25 @@ class ViewerViewModel(app: Application) : AndroidViewModel(app) {
     var environmentLift by mutableStateOf(0f)
         private set
 
-    fun setEnvironmentYaw(deg: Float) {
+    fun updateEnvironmentYaw(deg: Float) {
         environmentYaw = deg
         glView?.state?.environmentYaw = deg
     }
 
-    fun setEnvironmentScale(value: Float) {
+    fun updateEnvironmentScale(value: Float) {
         environmentScale = value
         glView?.state?.environmentScale = value
     }
 
-    fun setEnvironmentLift(value: Float) {
+    fun updateEnvironmentLift(value: Float) {
         environmentLift = value
         glView?.state?.environmentLift = value
     }
 
     fun resetEnvironmentPlacement() {
-        setEnvironmentYaw(0f)
-        setEnvironmentScale(1f)
-        setEnvironmentLift(0f)
+        updateEnvironmentYaw(0f)
+        updateEnvironmentScale(1f)
+        updateEnvironmentLift(0f)
     }
 
     /** 把一件游戏家具当作 3D 环境摆在角色身后；家具 GLB 从模型仓库按路径拉取并缓存。 */

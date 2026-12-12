@@ -735,9 +735,9 @@ private fun SettingsSheet(
             Button(onClick = { vm.clearEnvironment() }) { Text("移除环境") }
         }
         if (vm.environmentId != null) {
-            PlacementSlider("环境旋转", vm.environmentYaw, -180f..180f, String.format("%.0f°", vm.environmentYaw)) { vm.setEnvironmentYaw(it) }
-            PlacementSlider("环境缩放", vm.environmentScale, 0.2f..3f, String.format("%.2f×", vm.environmentScale)) { vm.setEnvironmentScale(it) }
-            PlacementSlider("环境升降", vm.environmentLift, -2f..3f, String.format("%.2f", vm.environmentLift)) { vm.setEnvironmentLift(it) }
+            PlacementSlider("环境旋转", vm.environmentYaw, -180f..180f, String.format("%.0f°", vm.environmentYaw)) { vm.updateEnvironmentYaw(it) }
+            PlacementSlider("环境缩放", vm.environmentScale, 0.2f..3f, String.format("%.2f×", vm.environmentScale)) { vm.updateEnvironmentScale(it) }
+            PlacementSlider("环境升降", vm.environmentLift, -2f..3f, String.format("%.2f", vm.environmentLift)) { vm.updateEnvironmentLift(it) }
             TextButton(onClick = { vm.resetEnvironmentPlacement() }) { Text("复位摆放") }
         }
         Spacer(Modifier.height(8.dp))
